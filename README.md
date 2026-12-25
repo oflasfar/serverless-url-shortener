@@ -2,7 +2,9 @@
 
 [![CI](https://github.com/oflasfar/serverless-url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/oflasfar/serverless-url-shortener/actions/workflows/ci.yml)
 
-A small URL shortener that runs on AWS serverless services. I built it to practise Terraform and CI/CD on a complete project, without paying for an AWS account: everything is deployed to [LocalStack](https://www.localstack.cloud/), on my machine and in GitHub Actions.
+I designed and built this URL shortener on AWS serverless services: paste a long link, get a short one, and see how many times it was opened.
+
+I wanted a complete project, from the Terraform code to the CI/CD pipeline, without paying for an AWS account. I run it on [LocalStack](https://www.localstack.cloud/), on my machine and in GitHub Actions, and I share it here for anyone who finds it useful.
 
 - **API**: API Gateway and Python Lambda functions
 - **Data**: DynamoDB
@@ -10,7 +12,7 @@ A small URL shortener that runs on AWS serverless services. I built it to practi
 - **Website**: static page on S3
 - **Infrastructure**: Terraform modules, one IAM role per function
 
-## Architecture
+## How I designed it
 
 ```mermaid
 flowchart LR
@@ -65,9 +67,9 @@ flowchart LR
 └── web/                       # static page
 ```
 
-## Run it locally
+## How I run it
 
-You need Docker, Make, Python 3.12 or later with `venv`, [Terraform 1.17](https://developer.hashicorp.com/terraform/install) and a free [LocalStack account](https://app.localstack.cloud/) (Hobby plan, non-commercial use).
+This is my local workflow, and it works the same way for anyone who wants to try the project. It needs Docker, Make, Python 3.12 or later with `venv`, [Terraform 1.17](https://developer.hashicorp.com/terraform/install) and a free [LocalStack account](https://app.localstack.cloud/) (Hobby plan, non-commercial use).
 
 ### 1. Configure the token
 
@@ -75,7 +77,7 @@ You need Docker, Make, Python 3.12 or later with `venv`, [Terraform 1.17](https:
 cp .env.example .env
 ```
 
-Copy your token from the [Auth Tokens page](https://app.localstack.cloud/workspace/auth-tokens) and paste it in `.env`. This file is ignored by Git.
+The token comes from the [Auth Tokens page](https://app.localstack.cloud/workspace/auth-tokens) and goes in `.env`. I keep mine out of the repository: this file is ignored by Git, so everyone uses their own.
 
 ### 2. Deploy
 
@@ -126,9 +128,9 @@ aws --endpoint-url http://localhost:4566 logs tail /aws/lambda/url-shortener-loc
 - **LocalStack stops with "License activation failed"**: the token in `.env` is missing or wrong.
 - **`site_url` does not resolve**: some routers block public names that point to `127.0.0.1`. Add the hostname of `site_url` to `/etc/hosts`, or use another DNS server.
 
-## Pipeline
+## My pipeline
 
-[`ci.yml`](.github/workflows/ci.yml) runs on every pull request and on every push to `main`.
+I wrote [`ci.yml`](.github/workflows/ci.yml) to run on every pull request and on every push to `main`.
 
 1. **Terraform checks**: `terraform fmt`, `terraform validate`, TFLint and a Checkov security scan.
 2. **Unit tests**: Ruff, then pytest.
@@ -136,7 +138,7 @@ aws --endpoint-url http://localhost:4566 logs tail /aws/lambda/url-shortener-loc
 
 The Checkov rules I chose not to follow are listed in [`.checkov.yaml`](.checkov.yaml), each with its reason.
 
-To use the pipeline in a fork, add the token in **Settings > Secrets and variables > Actions**, as a repository secret named `LOCALSTACK_AUTH_TOKEN`. LocalStack recommends a CI token rather than a personal one. GitHub does not share secrets with pull requests from forks or Dependabot, so the third job is skipped for them.
+I store my LocalStack token as an encrypted GitHub secret named `LOCALSTACK_AUTH_TOKEN` (**Settings > Secrets and variables > Actions**). It is not in the code, and GitHub does not share it with forks or Dependabot, so the third job is skipped for their pull requests. A fork needs its own token in the same place.
 
 ## Deploy to a real AWS account
 
@@ -170,7 +172,7 @@ Before opening it to the public, I would add:
 - authentication or a WAF on `POST /links`, to limit abuse
 - an alarm on the dead-letter queue
 
-## Technical choices
+## My technical choices
 
 - **One role per function.** For example, `redirect` can read a link and send a message, but cannot change the table. The LocalStack Hobby plan does not enforce IAM policies, so the tests do not prove that these permissions are sufficient. That has to be checked on AWS.
 - **Each click is counted once.** SQS can deliver a message twice. The worker saves the message ID and updates the counter in the same DynamoDB transaction, so a duplicate has no effect.
