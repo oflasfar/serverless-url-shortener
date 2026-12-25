@@ -75,14 +75,30 @@ jobs:
       - name: Pytest
         run: pytest
 
+  # Everyone uses their own LocalStack token. Without one, the deployment is skipped.
+  # This includes pull requests from forks and Dependabot, which cannot read secrets.
+  localstack-token:
+    name: Look for a LocalStack token
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - id: check
+        env:
+          LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
+        run: |
+          if [ -n "$LOCALSTACK_AUTH_TOKEN" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::LOCALSTACK_AUTH_TOKEN is not set: the deployment and the integration tests are skipped"
+          fi
+
   integration:
     name: Deploy to LocalStack and test
-    needs: [terraform-checks, unit-tests]
-    # GitHub does not give secrets to pull requests from forks or Dependabot
-    if: >-
-      github.actor != 'dependabot[bot]' &&
-      (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository)
+    needs: [terraform-checks, unit-tests, localstack-token]
+    if: needs.localstack-token.outputs.available == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 

@@ -77,7 +77,7 @@ This is my local workflow, and it works the same way for anyone who wants to try
 cp .env.example .env
 ```
 
-The token comes from the [Auth Tokens page](https://app.localstack.cloud/workspace/auth-tokens) and goes in `.env`. I keep mine out of the repository: this file is ignored by Git, so everyone uses their own.
+The token comes from the [Auth Tokens page](https://app.localstack.cloud/workspace/auth-tokens) and goes in `.env`. This file is ignored by Git, so everyone keeps their own token on their machine.
 
 ### 2. Deploy
 
@@ -134,11 +134,11 @@ I wrote [`ci.yml`](.github/workflows/ci.yml) to run on every pull request and on
 
 1. **Terraform checks**: `terraform fmt`, `terraform validate`, TFLint and a Checkov security scan.
 2. **Unit tests**: Ruff, then pytest.
-3. **Deploy to LocalStack and test**, only if the first two jobs pass. LocalStack starts as a service container, then the job runs `terraform plan`, `terraform apply`, the integration tests and `terraform destroy`. The plan is shown in the job summary.
+3. **Deploy to LocalStack and test**, only if the first two jobs pass and a LocalStack token is configured. LocalStack starts as a service container, then the job runs `terraform plan`, `terraform apply`, the integration tests and `terraform destroy`. The plan is shown in the job summary.
 
 The Checkov rules I chose not to follow are listed in [`.checkov.yaml`](.checkov.yaml), each with its reason.
 
-I store my LocalStack token as an encrypted GitHub secret named `LOCALSTACK_AUTH_TOKEN` (**Settings > Secrets and variables > Actions**). It is not in the code, and GitHub does not share it with forks or Dependabot, so the third job is skipped for their pull requests. A fork needs its own token in the same place.
+I do not put any token or personal credential in this repository: everyone uses their own. To enable the third job in a fork, add a repository secret named `LOCALSTACK_AUTH_TOKEN` in **Settings > Secrets and variables > Actions**. Without it, the job is skipped with a warning and the other checks still run. GitHub does not share secrets with pull requests from forks or Dependabot, so the job is skipped for them too.
 
 ## Deploy to a real AWS account
 
