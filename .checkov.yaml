@@ -1,0 +1,45 @@
+directory:
+  - terraform
+framework:
+  - terraform
+compact: true
+quiet: true
+skip-check:
+  # Public by design: anyone can shorten and open a link. Requests are throttled,
+  # and the Lambda function validates the input.
+  - CKV_AWS_59 # API authorization
+  - CKV2_AWS_51 # client certificates
+  - CKV2_AWS_53 # API Gateway request validation
+  - CKV_AWS_54 # S3 website hosting needs a public bucket policy
+  - CKV_AWS_56 # same reason
+  - CKV2_AWS_6 # same reason: a public access block exists, but only blocks ACLs
+
+  # Would be wrong here: a cached redirect or statistic would hide clicks
+  - CKV_AWS_120 # API Gateway caching
+  - CKV_AWS_225 # API Gateway caching, per method
+
+  # Paid options, or needed for sensitive data only. AWS-managed encryption is used.
+  - CKV_AWS_119 # customer KMS key, DynamoDB
+  - CKV_AWS_145 # customer KMS key, S3
+  - CKV_AWS_158 # customer KMS key, logs
+  - CKV_AWS_173 # customer KMS key, Lambda environment (contains no secret)
+  - CKV2_AWS_29 # WAF
+  - CKV_AWS_50 # X-Ray, Lambda
+  - CKV_AWS_73 # X-Ray, API Gateway
+
+  # API Gateway logs need an account-wide IAM role. The functions already log.
+  - CKV_AWS_76
+  - CKV2_AWS_4
+
+  # Not relevant for these functions
+  - CKV_AWS_115 # reserved concurrency: new accounts do not have enough to reserve
+  - CKV_AWS_116 # the dead-letter queue is on the SQS queue, not on the function
+  - CKV_AWS_117 # VPC: the functions only call public AWS APIs
+  - CKV_AWS_272 # code signing
+
+  # The bucket only holds files that are already versioned in this repository
+  - CKV_AWS_18 # access logs
+  - CKV_AWS_21 # versioning
+  - CKV_AWS_144 # cross-region replication
+  - CKV2_AWS_61 # lifecycle rules
+  - CKV2_AWS_62 # event notifications

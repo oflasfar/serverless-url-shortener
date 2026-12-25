@@ -1,0 +1,17 @@
+name: serverless-url-shortener
+
+services:
+  localstack:
+    # Keep this version in sync with .github/workflows/ci.yml
+    image: localstack/localstack:${LOCALSTACK_VERSION:-2026.12.2}
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      LOCALSTACK_AUTH_TOKEN: ${LOCALSTACK_AUTH_TOKEN:?copy .env.example to .env and set your token}
+    volumes:
+      # LocalStack starts one container per Lambda function, so it needs the Docker socket
+      - /var/run/docker.sock:/var/run/docker.sock
+      - localstack-data:/var/lib/localstack
+
+volumes:
+  localstack-data:

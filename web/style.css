@@ -1,0 +1,45 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #1f2933;
+  background: #f5f7fa;
+}
+
+main {
+  max-width: 34rem;
+  margin: 4rem auto;
+  padding: 0 1rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6rem;
+  font: inherit;
+  border: 1px solid #9aa5b1;
+  border-radius: 4px;
+}
+
+button {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: #fff;
+  background: #0b69a3;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#error {
+  color: #ab091e;
+}
+
+#short-url {
+  overflow-wrap: anywhere;
+}

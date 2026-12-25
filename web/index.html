@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>URL shortener</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>URL shortener</h1>
+      <form id="form">
+        <label for="url">Long URL</label>
+        <input id="url" type="url" placeholder="https://example.com/a/long/path" required />
+        <button type="submit">Shorten</button>
+      </form>
+      <p id="error" role="alert" hidden></p>
+      <section id="result" hidden>
+        <p>Short link: <a id="short-url" target="_blank" rel="noopener"></a></p>
+        <p>Clicks: <strong id="clicks">0</strong> <button id="refresh" type="button">Refresh</button></p>
+      </section>
+    </main>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
