@@ -181,3 +181,7 @@ Before opening it to the public, I would add:
 - **Exact versions.** Terraform providers, Python packages and LocalStack are pinned. The AWS provider stays on 6.57 because, from 6.58, it waits for an API Gateway status that the LocalStack version I tested (4.14) does not return.
 
 The choice of each service is explained in [docs/decisions.md](docs/decisions.md).
+
+## License
+
+I share this project under the [MIT License](LICENSE): anyone can use, change and redistribute it, as long as my copyright notice stays in the copies.
